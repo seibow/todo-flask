@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}タネ一覧{% endblock %}
+<body>
+	{% block content %}
+	<div class="d-flex flex-column align-items-center justify-content-center" style="min-height: 90vh;">
+		{% if current_user.is_authenticated %}
+			<h1 class="mb-3"> こんにちは!{{ current_user.username }}さん</h1>
+			<a href="/create_task" class="mb-2 w-75">
+				<button class="btn btn-lg text-nowrap btn-outline-primary w-100">新しいタスクを作成</button>
+			</a>
+			<nav aria-label="tasks-pagination">
+                                <ul class="pagination justify-content-center">
+                                        {% if tasks.has_prev %}
+                                                <li class="page-item">
+                                                        <a class="page-link" href="{{ url_for('show_tasks', page=tasks.prev_num) }}" aria-label="Previous">
+                                                                <span aria-hidden="true">&laquo;</span>
+                                                        </a>
+                                                </li>
+                                        {% else %}
+                                                <li class="page-item disabled">
+                                                        <span class="page-link">&laquo;</span>
+                                                </li>
+                                        {% endif %}
+                                        {% for page_num in range(1, tasks.pages + 1) %}
+                                                <li class="page-item {% if tasks.page == page_num %}active{% endif %}">
+                                                        <a class="page-link" href="{{ url_for('show_tasks', page=page_num) }}">
+                                                                {{ page_num }}
+                                                        </a>
+                                                </li>
+                                        {% endfor %}
+                                        {% if tasks.has_next %}
+                                                <li class="page-item">
+                                                        <a class="page-link" href="{{ url_for('show_tasks', page=tasks.next_num) }}" aria-label="Next">
+                                                                <span aria-hidden="true">&raquo;</span>
+                                                        </a>
+                                                </li>
+                                        {% else %}
+                                                <li class="page-item disabled">
+                                                        <span class="page-link">&raquo;</span>
+                                                </li>
+                                        {% endif %}
+                                </ul>
+                        </nav>
+			{% for task in tasks %}
+				<div class="card h-120 mb-2">
+					<div class="card-body">
+						<h2 class="card-title">{{ task.title }}</h2>
+						<h3 class="card-subtitle mb-2 fw-bold">期限：{{ task.end_time|to_jst }}</h3>
+						<p class="card-text text-break">{{ task.detail }}</p>
+						<div class="card-footer d-flex gap-2 mt-3 button-container">
+							<form action="/is_done_task/{{ task.id }}" method="POST">
+								<button class="btn btn-success btn-sm">達成</button>
+							</form>
+							<a href="/update_task/{{ task.id }}">
+								<button class="btn btn-secondary btn-sm">編集</button>
+							</a>
+							<form action="/delete_task/{{ task.id }}" method="POST">
+								<button class="btn btn-danger btn-sm">削除</button>
+							</form>
+						</div>
+					</div>
+				</div>
+			{% else %}
+				<p>期限間近なタスクはありません</p>
+			{% endfor %}
+			<a href="/tasks/undone" class="mb-2 w-75">
+				<button class="btn btn-lg text-nowrap btn-outline-primary w-100">やりたいことリスト</button>
+			</a>
+			<a href="/tasks/done" class="mb-2 w-75">
+				<button class="btn btn-lg text-nowrap btn-outline-info w-100">やったね！リスト</button>
+			</a>
+		{% endif %}
+	</div>
+	{% endblock %}
+</body>
+</html>
